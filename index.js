@@ -1,6 +1,5 @@
 import Usuario from "./Usuario.js";
 
-const arrayUsuarios = []; // Inicializamos la variable
 
 const body = document.body;
 body.className = "bg-gradient-to-r from-green-600 to-brown-500 p-6 font-sans text-red-900";
@@ -12,6 +11,18 @@ h1.className = "text-4xl font-bold mb-4 text-center";
 const tabla = document.getElementById("usuariosTable");
 const tbody = tabla.querySelector("tbody");
 const cabeceras = tabla.querySelector("thead tr");
+
+const arrayUsuarios = [];
+
+//Recuperamos usuarios del almacenamiento global y los pusheamos al array local
+if (Usuario.itemsUsuarios.length > 0) {
+    Usuario.itemsUsuarios.forEach(u => {
+        arrayUsuarios.push(new Usuario(u.id, u.nombre, u.edad, u.email, u.telefono, u.activo));
+    });
+    console.log(`Usuarios cargados en array local:`, arrayUsuarios.length);
+} else {
+    console.log(`No hay usuarios en el almacenamiento global`);
+}
 
 
 const renderTable = (data) => {
@@ -86,6 +97,11 @@ form.addEventListener("submit", (e) => {
 
     // Agregamos el nuevo usuario al array
     arrayUsuarios.push(nuevoUsuario);
+    // Actualizamos el almacenamiento global
+    Usuario.itemsUsuarios.push(nuevoUsuario.crearUsuario());
+    // Guardamos en localStorage
+    localStorage.setItem("usuarios", JSON.stringify(Usuario.itemsUsuarios));
+    
     // Re-renderizamos la tabla
     renderTable(arrayUsuarios);
     // Reseteamos el formulario
